@@ -14,17 +14,21 @@ flowchart LR
   PARSE -->|"array"| CLEAN["sanitizeGoals: drop malformed goals and milestones"]
   SAMPLE --> BOARD["goal cards, progress %, average over active goals"]
   CLEAN --> BOARD
-  BOARD --> NEWG["add goal: blank name refused with notice; first step added"]
+  BOARD --> NEWG["add goal: Add disabled while the name is blank; first step added"]
   BOARD --> STEP["add step, tick, rename in place"]
-  BOARD --> ARCH["archive, restore (Show archived)"]
-  BOARD --> DEL["delete goal or step: Undo toast 6 s"]
+  BOARD --> ARCH["archive; restore from the Archived list (Lists switch)"]
+  BOARD --> DEL["delete goal or step: Undo toast, 6 s from the latest removal, paused while it has focus"]
   NEWG --> W["store.set builds on latest saved data"]
   STEP --> W
   ARCH --> W
   DEL --> W
-  W -->|"write refused, add step or Undo"| REF["nothing changes, notice, draft or Undo kept"]
-  W -->|"write refused, other edits"| MEM["shown in this tab only, lost on reload"]
-  W -->|ok| SYNC["storage event redraws other tabs"]
+  W -->|"saved"| SYNC["storage event redraws other tabs"]
+  W -->|"storage blocked outright"| MEM0["kept in this tab's memory, counts as saved, no event to other tabs"]
+  W -->|"write refused (full), add step or Undo"| REF["nothing changes, notice, draft or Undo kept"]
+  W -->|"write refused (full), other edits"| MEM["shown in this tab only, lost on reload"]
+  DEL --> UNDO["Undo pressed: restore removed goals and steps"]
+  UNDO --> W
+  UNDO -->|"parent goal gone in another tab"| WAIT["step stays pending in the toast until the goal is restored"]
   MCP["POST /api/mcp"] --> RPC["JSON-RPC initialize, tools/list, tools/call"]
   RPC --> T1["get_sample_goals"]
   RPC --> T2["compute_progress on goals the caller sends (sanitizeGoals)"]
@@ -35,7 +39,8 @@ Sources: `app/page.tsx`, `lib/goals.ts`, `lib/local-store.ts`, `app/api/mcp/rout
 
 ข้อเท็จจริงจากโค้ด:
 
-- เซิร์ฟเวอร์ไม่เห็นเป้าหมายของผู้ใช้เลย; ล้าง site data แล้วข้อมูลหาย ไม่มีบัญชี ซิงก์ หรือ export
+- เซิร์ฟเวอร์อ่าน `localStorage` ของผู้ใช้ไม่ได้ แต่ `compute_progress` ประมวลผลเป้าหมายที่ผู้เรียกส่งมาใน request ได้; ล้าง site data แล้วข้อมูลหาย ไม่มีบัญชี ซิงก์ หรือ export
+- ข้อมูลเป้าหมายไม่ออกจากเบราว์เซอร์ ยกเว้นรายงาน error ไป Sentry เมื่อมี `NEXT_PUBLIC_SENTRY_DSN` (`beforeSend` ลบ request, user, breadcrumbs, extra, ตัด query/hash ใน URL และข้อความ error, ไม่ส่ง performance transaction)
 - ความคืบหน้าปัดเป็นเปอร์เซ็นต์เต็ม (199 จาก 200 ขั้นตอนอาจแสดงเต็มหลอด)
 - `PRODUCT.md` §What works today ยังเขียนว่าไม่มีการเพิ่มขั้นตอน และเป้าหมายใหม่มี "First waypoint" แต่โค้ดมี `addStep` และ `addGoal` ใช้ "First step" (เอกสารล้าหลังโค้ด)
 - `PRODUCT.md` (2026-10-23) ว่า Git link ของ Vercel ชี้ repo เก่าและ push ไป main ไม่ deploy; สถานะวันนี้ [ต้องยืนยัน]
