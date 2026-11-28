@@ -43,7 +43,7 @@ Sources: `app/page.tsx`, `lib/goals.ts`, `lib/local-store.ts`, `app/api/mcp/rout
 - ข้อมูลเป้าหมายไม่ออกจากเบราว์เซอร์ ยกเว้นรายงาน error ไป Sentry เมื่อมี `NEXT_PUBLIC_SENTRY_DSN` (`beforeSend` ลบ request, user, breadcrumbs, extra, ตัด query/hash ใน URL และข้อความ error, ไม่ส่ง performance transaction)
 - ความคืบหน้าปัดเป็นเปอร์เซ็นต์เต็ม (199 จาก 200 ขั้นตอนอาจแสดงเต็มหลอด)
 - `PRODUCT.md` §What works today ยังเขียนว่าไม่มีการเพิ่มขั้นตอน และเป้าหมายใหม่มี "First waypoint" แต่โค้ดมี `addStep` และ `addGoal` ใช้ "First step" (เอกสารล้าหลังโค้ด)
-- `PRODUCT.md` (2026-10-23) ว่า Git link ของ Vercel ชี้ repo เก่าและ push ไป main ไม่ deploy; สถานะวันนี้ [ต้องยืนยัน]
+- Vercel Git link ของโปรเจกต์ `bookchaowalit-goal-tracker-frontend` ชี้ repo นี้ branch production `main` (ตรวจผ่าน Vercel API 2026-11-28) push ไป main จึง deploy; production = `b1dd669` ส่วน main HEAD `cb61a2b` ล้ำหน้าเฉพาะ commit ใน `docs/`
 
 ## To-Be (ไม่มี)
 
@@ -53,10 +53,10 @@ Sources: `app/page.tsx`, `lib/goals.ts`, `lib/local-store.ts`, `app/api/mcp/rout
 
 | ID | As-Is → To-Be | Status | Owner | Evidence |
 |---|---|---|---|---|
-| G1 | push ไป main ไม่ deploy (Vercel Git link ชี้ repo เก่า ตาม PRODUCT.md 2026-10-23) → push = deploy | decide | owner | `PRODUCT.md` §Live URL and deploy state, owner action D9 [ต้องยืนยัน] |
+| G1 | push ไป main ไม่ deploy (Vercel Git link ชี้ repo เก่า ตาม PRODUCT.md 2026-10-23) → push = deploy | done | owner | `PRODUCT.md` §Live URL and deploy state, owner action D9; Vercel API 2026-11-28: project `bookchaowalit-goal-tracker-frontend` Git link → `bookchaowalit-website/productivity-goal-tracker-web`, production branch `main` |
 | G2 | PRODUCT.md ล้าหลังโค้ด (ระบุว่าเพิ่มขั้นตอนไม่ได้ และชื่อ "First waypoint") → แก้เอกสารให้ตรงกับโค้ด | todo | claude | `PRODUCT.md` §What works today; `lib/goals.ts` `addGoal`, `app/page.tsx` `addStep` |
 | G3 | ไม่มี To-Be ของกระบวนการ (due date, reminder, export) → owner กำหนด | decide | owner | `PRODUCT.md` §What does not work |
 
 ## Open questions
 
-- Vercel Git link ถูกเชื่อมกับ repo ปัจจุบันแล้วหรือยัง (PRODUCT.md ลงวันที่ 2026-10-23)
+- ไม่มีคำถามค้างเรื่อง deploy (production ตรงกับ commit ที่ review)
