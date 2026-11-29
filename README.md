@@ -4,7 +4,7 @@ A browser-only goal board ("mission control"): open a goal, tick and rename its 
 progress and the average over active goals, and archive, restore or delete goals. Everything stays in this
 browser's localStorage; a fresh browser starts with one sample goal.
 
-Live: https://goal-tracker.bookchaowalit.com (deployed by Vercel CLI; it can lag `main`, see `PRODUCT.md`).
+Live: https://goal-tracker.bookchaowalit.com (deployed by Vercel Git on push to `main`, see `PRODUCT.md`).
 
 ## What it does not do
 
