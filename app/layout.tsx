@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Source_Sans_3, Zilla_Slab } from "next/font/google";
+import { Barlow, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { socialCard } from "../lib/social-card";
 
 // The font variables sit on <html>: the trail tokens (app/trail.css) live on :root and read them from there.
-// Source Sans 3 for reading and controls; Zilla Slab, a trail-sign slab, for the brand and headings only.
-const trailBody = Source_Sans_3({ variable: "--font-trail-body", subsets: ["latin"] });
-const trailDisplay = Zilla_Slab({ variable: "--font-trail-display", subsets: ["latin"], weight: ["600", "700"] });
+// Barlow for reading and controls; Barlow Condensed, trail-sign capitals, for the brand, headings and buttons.
+const trailBody = Barlow({ variable: "--font-trail-body", subsets: ["latin"], weight: ["400", "500", "600"] });
+const trailDisplay = Barlow_Condensed({ variable: "--font-trail-display", subsets: ["latin"], weight: ["600", "700"] });
 
 const SOCIAL_CARD = socialCard("https://goal-tracker.bookchaowalit.com");
 
