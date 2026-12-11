@@ -264,7 +264,9 @@
 .as-add-step input { width: 100%; min-height: 44px; padding: 0 8px; border: 1px solid var(--as-field-line); border-radius: 8px; background: var(--as-surface); font-size: 16px; }
 .as-add-step input::placeholder { color: var(--as-muted); opacity: 1; }
 .as-add-step input:focus-visible { outline: 3px solid var(--as-focus); outline-offset: 0; }
-.as-goal-foot { display: flex; justify-content: flex-end; gap: 4px; padding: 4px 8px; border-top: 1px solid var(--as-line); }
+.as-goal-foot { display: flex; justify-content: space-between; gap: 4px; padding: 4px 8px; border-top: 1px solid var(--as-line); }
+/* Delete lives in the More disclosure: a plain row under the footer, never next to Archive. */
+.as-goal-menu { display: flex; justify-content: flex-end; padding: 4px 8px 8px; border-top: 1px dashed var(--as-line); background: var(--as-bg); }
 .as-hint { color: var(--as-muted); font-size: 14px; }
 @media (max-width: 760px) {
   .as-row-check.as-row { grid-template-columns: 44px minmax(0, 1fr) 44px; }

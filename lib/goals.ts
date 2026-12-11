@@ -5,18 +5,42 @@ export type Goal = { id: string; title: string; milestones: Milestone[]; archive
 
 export const STORAGE_KEY = "goal-tracker-v2";
 
+/** Sample goals a fresh browser sees (everyday examples, labelled "Sample" on the page). Saved data is never replaced. */
 export const INITIAL_GOALS: Goal[] = [
   {
-    id: "mission-01",
-    title: "Ship portfolio utilities",
+    id: "sample-run-10km",
+    title: "Run 10 km this month",
     archived: false,
     milestones: [
-      { id: "a", text: "Base64 + hash tools", done: true },
-      { id: "b", text: "Mini-apps batch", done: false },
-      { id: "c", text: "Deploy demos", done: false },
+      { id: "a", text: "Pick a route near home", done: true },
+      { id: "b", text: "Run 3 km without stopping", done: false },
+      { id: "c", text: "Run 10 km in total", done: false },
+    ],
+  },
+  {
+    id: "sample-read-two-books",
+    title: "Read two books this month",
+    archived: false,
+    milestones: [
+      { id: "a", text: "Choose the two books", done: true },
+      { id: "b", text: "Read 30 minutes a day", done: false },
+      { id: "c", text: "Finish the first book", done: false },
+    ],
+  },
+  {
+    id: "sample-tidy-desk",
+    title: "Tidy the home desk",
+    archived: false,
+    milestones: [
+      { id: "a", text: "Clear the surface", done: false },
+      { id: "b", text: "Sort the paper into three piles", done: false },
+      { id: "c", text: "Put the loose cables in a box", done: false },
     ],
   },
 ];
+
+/** The sample goal shipped before the everyday examples. Browsers that saved it keep it, and it stays labelled Sample. */
+const LEGACY_SAMPLE_GOAL_IDS = ["mission-01"];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -43,7 +67,7 @@ export function sanitizeGoals(data: unknown[]): Goal[] {
   return data.map(toGoal).filter((g): g is Goal => g !== null);
 }
 
-/** Parse what the page stored. Anything missing or corrupt falls back to the sample mission. */
+/** Parse what the page stored. Anything missing or corrupt falls back to the sample goals. */
 export function parseGoals(raw: string | null): Goal[] {
   if (raw === null) return INITIAL_GOALS;
   let data: unknown;
@@ -57,7 +81,7 @@ export function parseGoals(raw: string | null): Goal[] {
 }
 
 /** Ids of the built-in example goals, labelled "Sample" on the page so they never pass for the user's own. */
-export const SAMPLE_GOAL_IDS: ReadonlySet<string> = new Set(INITIAL_GOALS.map((goal) => goal.id));
+export const SAMPLE_GOAL_IDS: ReadonlySet<string> = new Set([...INITIAL_GOALS.map((goal) => goal.id), ...LEGACY_SAMPLE_GOAL_IDS]);
 
 export function serializeGoals(goals: Goal[]): string {
   return JSON.stringify(goals);

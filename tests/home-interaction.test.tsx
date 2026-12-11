@@ -3,14 +3,14 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "@/app/page";
-import { STORAGE_KEY } from "@/lib/goals";
+import { INITIAL_GOALS, STORAGE_KEY, serializeGoals } from "@/lib/goals";
 
 // Mounted tests for goals on the App shell: composer, steps, archive, delete, undo and focus.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 let root: Root;
 let host: HTMLDivElement;
-const SAMPLE = "Ship portfolio utilities";
+const SAMPLE = "Run 10 km this month";
 const $ = <T extends Element = HTMLElement>(selector: string, scope: ParentNode = host) => scope.querySelector(selector) as T | null;
 const button = (text: string, scope: ParentNode = host) => [...scope.querySelectorAll("button")].find((b) => b.textContent?.trim().startsWith(text)) as HTMLButtonElement;
 const goalTitles = () => [...host.querySelectorAll(".as-goal h2")].map((h) => h.textContent);
@@ -24,10 +24,16 @@ function type(el: HTMLInputElement, value: string) {
     el.dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
+const deleteGoal = (title: string, detail = 0) => {
+  press($(`[aria-label="More actions for ${title}"]`)!);
+  press($(`[aria-label="Delete goal ${title}"]`)!, detail);
+};
 const submit = (form: HTMLFormElement) => act(() => { form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
 
 beforeEach(() => {
   localStorage.clear();
+  // One saved sample goal keeps these tests about a single goal; the three-goal default has its own test below.
+  localStorage.setItem(STORAGE_KEY, serializeGoals(INITIAL_GOALS.slice(0, 1)));
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -38,6 +44,18 @@ afterEach(() => {
   host.remove();
   vi.useRealTimers();
   vi.unstubAllGlobals();
+});
+
+describe("sample goals on a fresh browser", () => {
+  it("shows the three everyday examples, each labelled Sample", () => {
+    act(() => root.unmount());
+    localStorage.clear();
+    host.replaceChildren();
+    root = createRoot(host);
+    act(() => root.render(<Home />));
+    expect(goalTitles()).toEqual(INITIAL_GOALS.map((g) => g.title));
+    expect([...host.querySelectorAll(".as-goal")].every((c) => c.textContent?.includes("Sample"))).toBe(true);
+  });
 });
 
 describe("composer", () => {
@@ -82,13 +100,13 @@ describe("composer", () => {
 describe("steps", () => {
   it("ticking a step updates the summary, pill and progress; all done turns the goal Done", () => {
     const sample = card(SAMPLE);
-    act(() => { $<HTMLInputElement>('[aria-label="Done: Mini-apps batch"]', sample)!.click(); });
+    act(() => { $<HTMLInputElement>('[aria-label="Done: Run 3 km without stopping"]', sample)!.click(); });
     expect(sample.textContent).toContain("2 of 3 steps done");
     expect($('[role="progressbar"]', sample)!.getAttribute("aria-valuenow")).toBe("67");
-    act(() => { $<HTMLInputElement>('[aria-label="Done: Deploy demos"]', sample)!.click(); });
+    act(() => { $<HTMLInputElement>('[aria-label="Done: Run 10 km in total"]', sample)!.click(); });
     expect(sample.textContent).toContain("Done");
     expect($('[role="progressbar"]', sample)!.getAttribute("data-done")).toBe("true");
-    act(() => { $<HTMLInputElement>('[aria-label="Done: Deploy demos"]', sample)!.click(); });
+    act(() => { $<HTMLInputElement>('[aria-label="Done: Run 10 km in total"]', sample)!.click(); });
     expect(sample.textContent).toContain("In progress");
   });
 
@@ -98,7 +116,7 @@ describe("steps", () => {
     type(input, "Write the README");
     act(() => { button("Add", $(".as-add-step", card(SAMPLE))!).focus(); });
     press(button("Add", $(".as-add-step", card(SAMPLE))!));
-    expect(steps(SAMPLE)).toEqual(["Base64 + hash tools", "Mini-apps batch", "Deploy demos", "Write the README"]);
+    expect(steps(SAMPLE)).toEqual(["Pick a route near home", "Run 3 km without stopping", "Run 10 km in total", "Write the README"]);
     expect(input.value).toBe("");
     expect(document.activeElement).toBe(input);
     submit($<HTMLFormElement>(".as-add-step", card(SAMPLE))!);
@@ -112,42 +130,42 @@ describe("steps", () => {
   });
 
   it("removing a step can be undone in place", () => {
-    press($('[aria-label="Remove step Mini-apps batch"]')!, 0);
-    expect(steps(SAMPLE)).toEqual(["Base64 + hash tools", "Deploy demos"]);
+    press($('[aria-label="Remove step Run 3 km without stopping"]')!, 0);
+    expect(steps(SAMPLE)).toEqual(["Pick a route near home", "Run 10 km in total"]);
     expect(document.activeElement?.textContent).toBe("Undo");
-    expect($(".as-toast")!.textContent).toContain("Removed “Mini-apps batch”");
+    expect($(".as-toast")!.textContent).toContain("Removed “Run 3 km without stopping”");
     press(button("Undo"));
-    expect(steps(SAMPLE)).toEqual(["Base64 + hash tools", "Mini-apps batch", "Deploy demos"]);
+    expect(steps(SAMPLE)).toEqual(["Pick a route near home", "Run 3 km without stopping", "Run 10 km in total"]);
     // Focus goes back to the restored step's field, not to the top of the page.
     expect(document.activeElement).toBe($(`[aria-label="Step 2 of ${SAMPLE}"]`));
-    for (const text of ["Base64 + hash tools", "Mini-apps batch", "Deploy demos"]) press($(`[aria-label="Remove step ${text}"]`)!, 1);
+    for (const text of ["Pick a route near home", "Run 3 km without stopping", "Run 10 km in total"]) press($(`[aria-label="Remove step ${text}"]`)!, 1);
     expect(card(SAMPLE).textContent).toContain("No steps yet");
   });
 });
 
 describe("undo order and stored ids", () => {
   it("removing the last step, then adding one, then Undo puts the step back in its old place", () => {
-    press($('[aria-label="Remove step Deploy demos"]')!, 1);
+    press($('[aria-label="Remove step Run 10 km in total"]')!, 1);
     const input = $<HTMLInputElement>(".as-add-step input", card(SAMPLE))!;
     type(input, "Write the README");
     submit($<HTMLFormElement>(".as-add-step", card(SAMPLE))!);
-    expect(steps(SAMPLE)).toEqual(["Base64 + hash tools", "Mini-apps batch", "Write the README"]);
+    expect(steps(SAMPLE)).toEqual(["Pick a route near home", "Run 3 km without stopping", "Write the README"]);
     press(button("Undo"));
-    expect(steps(SAMPLE)).toEqual(["Base64 + hash tools", "Mini-apps batch", "Deploy demos", "Write the README"]);
+    expect(steps(SAMPLE)).toEqual(["Pick a route near home", "Run 3 km without stopping", "Run 10 km in total", "Write the README"]);
   });
 
   it("removing a goal's only step, adding one, then Undo puts the step back first", () => {
-    for (const text of ["Base64 + hash tools", "Mini-apps batch"]) press($(`[aria-label="Remove step ${text}"]`)!, 1);
+    for (const text of ["Pick a route near home", "Run 3 km without stopping"]) press($(`[aria-label="Remove step ${text}"]`)!, 1);
     act(() => { $(".as-toast")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
-    press($('[aria-label="Remove step Deploy demos"]')!, 1);
+    press($('[aria-label="Remove step Run 10 km in total"]')!, 1);
     type($<HTMLInputElement>(".as-add-step input", card(SAMPLE))!, "Publish");
     submit($<HTMLFormElement>(".as-add-step", card(SAMPLE))!);
     press(button("Undo"));
-    expect(steps(SAMPLE)).toEqual(["Deploy demos", "Publish"]);
+    expect(steps(SAMPLE)).toEqual(["Run 10 km in total", "Publish"]);
   });
 
   it("Undo keeps a step pending while its goal is gone (deleted in another tab) and restores it once the goal is back", () => {
-    press($('[aria-label="Remove step Mini-apps batch"]')!, 0);
+    press($('[aria-label="Remove step Run 3 km without stopping"]')!, 0);
     const before = localStorage.getItem(STORAGE_KEY)!;
     // Another tab deletes the whole goal.
     act(() => {
@@ -160,22 +178,22 @@ describe("undo order and stored ids", () => {
     expect(status).not.toContain("Restored");
     expect(status).toContain("1 step is waiting for a goal");
     expect($(".as-toast")).not.toBeNull();
-    expect($(".as-toast > span")!.textContent).toBe("“Mini-apps batch”Its goal is gone. Restore the goal, then press Undo.");
+    expect($(".as-toast > span")!.textContent).toBe("“Run 3 km without stopping”Its goal is gone. Restore the goal, then press Undo.");
     expect(document.activeElement?.textContent).toBe("Undo");
     // The other tab undoes its delete: the goal is back without the step.
     act(() => {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(JSON.parse(before)));
       window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY }));
     });
-    expect(steps(SAMPLE)).toEqual(["Base64 + hash tools", "Deploy demos"]);
+    expect(steps(SAMPLE)).toEqual(["Pick a route near home", "Run 10 km in total"]);
     press(button("Undo"));
-    expect(steps(SAMPLE)).toEqual(["Base64 + hash tools", "Mini-apps batch", "Deploy demos"]);
-    expect(host.querySelector('[role="status"]')!.textContent).toBe("Restored step “Mini-apps batch”.");
+    expect(steps(SAMPLE)).toEqual(["Pick a route near home", "Run 3 km without stopping", "Run 10 km in total"]);
+    expect(host.querySelector('[role="status"]')!.textContent).toBe("Restored step “Run 3 km without stopping”.");
     expect($(".as-toast")).toBeNull();
   });
 
   it("an Undo that can restore nothing leaves storage untouched, so another tab's newer save survives", () => {
-    press($('[aria-label="Remove step Mini-apps batch"]')!, 0);
+    press($('[aria-label="Remove step Run 3 km without stopping"]')!, 0);
     act(() => {
       localStorage.setItem(STORAGE_KEY, "[]");
       window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY }));
@@ -189,7 +207,7 @@ describe("undo order and stored ids", () => {
   it("while the toast shows, the page reserves bottom space and scroll padding for it; closing releases it", () => {
     const space = () => document.documentElement.style.getPropertyValue("--as-toast-space");
     expect(space()).toBe("");
-    press($('[aria-label="Remove step Mini-apps batch"]')!, 0);
+    press($('[aria-label="Remove step Run 3 km without stopping"]')!, 0);
     expect(space()).toMatch(/^\d+px$/);
     expect(parseInt(space(), 10)).toBeGreaterThanOrEqual(32);
     act(() => { $(".as-toast")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
@@ -232,7 +250,7 @@ describe("undo order and stored ids", () => {
   });
 
   it("adding a step to a goal another tab deleted keeps the draft and says so; it comes back with the goal", () => {
-    const before = localStorage.getItem(STORAGE_KEY) ?? JSON.stringify([{ id: "mission-01", title: SAMPLE, archived: false, milestones: [] }]);
+    const before = localStorage.getItem(STORAGE_KEY) ?? JSON.stringify([{ id: "sample-run-10km", title: SAMPLE, archived: false, milestones: [] }]);
     const input = $<HTMLInputElement>(".as-add-step input", card(SAMPLE))!;
     type(input, "Write the README");
     // Another tab deletes the goal; this tab has not had the storage event yet.
@@ -252,7 +270,7 @@ describe("undo order and stored ids", () => {
 
   it("tabbing through a step field without typing writes nothing, even if another tab saved it empty mid-edit", () => {
     const second = $<HTMLInputElement>(`[aria-label="Step 2 of ${SAMPLE}"]`)!;
-    const latest = [{ id: "mission-01", title: SAMPLE, archived: false, milestones: [{ id: "a", text: "Base64 + hash tools", done: true }, { id: "b", text: "", done: false }, { id: "c", text: "Deploy demos", done: false }] }];
+    const latest = [{ id: "sample-run-10km", title: SAMPLE, archived: false, milestones: [{ id: "a", text: "Pick a route near home", done: true }, { id: "b", text: "", done: false }, { id: "c", text: "Run 10 km in total", done: false }] }];
     localStorage.setItem(STORAGE_KEY, JSON.stringify(latest));
     const setItem = vi.spyOn(Storage.prototype, "setItem");
     act(() => { second.focus(); });
@@ -266,9 +284,9 @@ describe("undo order and stored ids", () => {
     press(button("New goal"));
     type($<HTMLInputElement>(".as-composer input")!, "Run a 10k");
     // Another tab adds a step; this tab has not had the storage event yet.
-    const elsewhere = [{ id: "mission-01", title: SAMPLE, archived: false, milestones: [
-      { id: "a", text: "Base64 + hash tools", done: true }, { id: "b", text: "Mini-apps batch", done: false },
-      { id: "c", text: "Deploy demos", done: false }, { id: "d", text: "Added in another tab", done: false },
+    const elsewhere = [{ id: "sample-run-10km", title: SAMPLE, archived: false, milestones: [
+      { id: "a", text: "Pick a route near home", done: true }, { id: "b", text: "Run 3 km without stopping", done: false },
+      { id: "c", text: "Run 10 km in total", done: false }, { id: "d", text: "Added in another tab", done: false },
     ] }];
     localStorage.setItem(STORAGE_KEY, JSON.stringify(elsewhere));
     press(button("Add", $(".as-composer")!));
@@ -278,7 +296,7 @@ describe("undo order and stored ids", () => {
   });
 
   it("Archive and Restore set the state their button names, even after another tab changed it", () => {
-    const stored = (archived: boolean) => JSON.stringify([{ id: "mission-01", title: SAMPLE, archived, milestones: [] }]);
+    const stored = (archived: boolean) => JSON.stringify([{ id: "sample-run-10km", title: SAMPLE, archived, milestones: [] }]);
     // Another tab archives the goal; this tab has not redrawn and still offers Archive.
     localStorage.setItem(STORAGE_KEY, stored(true));
     press(button("Archive", card(SAMPLE)));
@@ -313,7 +331,7 @@ describe("undo order and stored ids", () => {
 
   it("the not-saved notice can be dismissed, and the kept draft adds once the goal is back", () => {
     type($<HTMLInputElement>(".as-add-step input", card(SAMPLE))!, "First try");
-    const before = JSON.stringify([{ id: "mission-01", title: SAMPLE, archived: false, milestones: [] }]);
+    const before = JSON.stringify([{ id: "sample-run-10km", title: SAMPLE, archived: false, milestones: [] }]);
     localStorage.setItem(STORAGE_KEY, "[]");
     submit($<HTMLFormElement>(".as-add-step", card(SAMPLE))!);
     expect($(".as-notice")).not.toBeNull();
@@ -333,7 +351,7 @@ describe("undo order and stored ids", () => {
     localStorage.setItem(STORAGE_KEY, "[]");
     submit($<HTMLFormElement>(".as-add-step", card(SAMPLE))!);
     act(() => {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([{ id: "mission-01", title: SAMPLE, archived: false, milestones: [] }]));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([{ id: "sample-run-10km", title: SAMPLE, archived: false, milestones: [] }]));
       window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY }));
     });
     expect($(".as-notice")).not.toBeNull();
@@ -376,23 +394,62 @@ describe("archive, delete and undo", () => {
   });
 
   it("keyboard delete focuses Undo; Undo restores the goal and focuses its card; mouse delete empties the list", () => {
-    press($(`[aria-label="Delete ${SAMPLE}"]`)!, 0);
+    deleteGoal(SAMPLE, 0);
     expect(goalTitles()).toEqual([]);
     expect(document.activeElement?.textContent).toBe("Undo");
     press(button("Undo"));
     expect(goalTitles()).toEqual([SAMPLE]);
     expect(document.activeElement).toBe(card(SAMPLE));
-    press($(`[aria-label="Delete ${SAMPLE}"]`)!, 1);
+    deleteGoal(SAMPLE, 1);
     expect(host.textContent).toContain("No goals yet");
   });
 
+  it("Delete is not on the card until More is opened; Archive and the steps stay Delete-free", () => {
+    const more = `[aria-label="More actions for ${SAMPLE}"]`;
+    expect(button("Delete", card(SAMPLE))).toBeUndefined();
+    expect($(`[aria-label="Delete goal ${SAMPLE}"]`)).toBeNull();
+    press($(more)!);
+    expect($<HTMLButtonElement>(more)!.getAttribute("aria-expanded")).toBe("true");
+    expect($(`[aria-label="Delete goal ${SAMPLE}"]`)).not.toBeNull();
+    press($(more)!);
+    expect($<HTMLButtonElement>(more)!.getAttribute("aria-expanded")).toBe("false");
+    expect($(`[aria-label="Delete goal ${SAMPLE}"]`)).toBeNull();
+  });
+
+  it("Escape closes More and puts focus back on More; Archive closes it too", () => {
+    const more = `[aria-label="More actions for ${SAMPLE}"]`;
+    press($(more)!);
+    press($(`[aria-label="Delete goal ${SAMPLE}"]`)!);
+    expect(goalTitles()).toEqual([]);
+    press(button("Undo"));
+    press($(more)!);
+    act(() => { $(".as-goal-menu")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
+    expect($(".as-goal-menu")).toBeNull();
+    expect(document.activeElement).toBe($(more));
+    press($(more)!);
+    press(button("Archive", card(SAMPLE)));
+    expect($(".as-goal-menu")).toBeNull();
+    press(button("Archived", $(".as-side")!));
+    expect(goalTitles()).toEqual([SAMPLE]);
+    expect($(".as-goal-menu")).toBeNull();
+  });
+
+  it("the Undo toast for a deleted goal closes after six seconds and names the goal", () => {
+    vi.useFakeTimers();
+    deleteGoal(SAMPLE, 1);
+    expect($(".as-toast")!.textContent).toContain(`Deleted “${SAMPLE}”`);
+    act(() => { vi.advanceTimersByTime(6000); });
+    expect($(".as-toast")).toBeNull();
+    expect(goalTitles()).toEqual([]);
+  });
+
   it("Escape dismisses; the toast waits while focused and closes six seconds after focus leaves", () => {
-    press($('[aria-label="Remove step Mini-apps batch"]')!, 0);
+    press($('[aria-label="Remove step Run 3 km without stopping"]')!, 0);
     act(() => { $(".as-toast")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
     expect($(".as-toast")).toBeNull();
     expect(document.activeElement?.textContent).toContain("New goal");
     vi.useFakeTimers();
-    press($('[aria-label="Remove step Deploy demos"]')!, 0);
+    press($('[aria-label="Remove step Run 10 km in total"]')!, 0);
     act(() => { vi.advanceTimersByTime(7000); });
     expect($(".as-toast")).not.toBeNull();
     act(() => { button("New goal").focus(); });
@@ -402,9 +459,9 @@ describe("archive, delete and undo", () => {
 
   it("removing a step and then its goal is one batch: Undo brings back the goal with the step in place", () => {
     vi.useFakeTimers();
-    press($('[aria-label="Remove step Mini-apps batch"]')!, 0);
+    press($('[aria-label="Remove step Run 3 km without stopping"]')!, 0);
     act(() => { vi.advanceTimersByTime(4000); });
-    press($(`[aria-label="Delete ${SAMPLE}"]`)!, 0);
+    deleteGoal(SAMPLE, 0);
     expect(goalTitles()).toEqual([]);
     expect($(".as-toast span")!.textContent).toBe("Removed 2 items");
     expect(host.querySelector('[role="status"]')!.textContent).toContain("Removed 2 items");
@@ -415,8 +472,8 @@ describe("archive, delete and undo", () => {
     expect($(".as-toast")).not.toBeNull();
     press(button("Undo"));
     expect(goalTitles()).toEqual([SAMPLE]);
-    expect(steps(SAMPLE)).toEqual(["Base64 + hash tools", "Mini-apps batch", "Deploy demos"]);
-    expect(saved()[0].milestones.map((m: { text: string }) => m.text)).toEqual(["Base64 + hash tools", "Mini-apps batch", "Deploy demos"]);
+    expect(steps(SAMPLE)).toEqual(["Pick a route near home", "Run 3 km without stopping", "Run 10 km in total"]);
+    expect(saved()[0].milestones.map((m: { text: string }) => m.text)).toEqual(["Pick a route near home", "Run 3 km without stopping", "Run 10 km in total"]);
     expect(host.querySelector('[role="status"]')!.textContent).toBe("Restored 2 items.");
   });
 });
@@ -455,7 +512,7 @@ describe("2026-11-19 review fixes", () => {
   });
 
   it("the empty state has its own New goal button that opens the composer", () => {
-    press($(`[aria-label="Delete ${SAMPLE}"]`)!, 1);
+    deleteGoal(SAMPLE, 1);
     const action = $<HTMLButtonElement>(".as-empty .as-button")!;
     expect(action.textContent).toBe("New goal");
     press(action);
@@ -511,7 +568,7 @@ function refuseWrites(refuse: (value: string) => boolean) {
 
 describe("Codex round 3 (2026-11-19)", () => {
   it("when the browser refuses to save the restore, nothing is written back, and a later Undo works and clears the error", () => {
-    press($(`[aria-label="Delete ${SAMPLE}"]`)!, 0);
+    deleteGoal(SAMPLE, 0);
     expect(goalTitles()).toEqual([]);
     const full = refuseWrites((value) => value.includes(SAMPLE));
     press(button("Undo"));
@@ -531,7 +588,7 @@ describe("Codex round 3 (2026-11-19)", () => {
   });
 
   it("a refused Undo save leaves another tab's newer save in storage", () => {
-    press($(`[aria-label="Delete ${SAMPLE}"]`)!, 0);
+    deleteGoal(SAMPLE, 0);
     const otherTab = JSON.stringify([{ id: "t2", title: "From the other tab", archived: false, milestones: [] }]);
     localStorage.setItem(STORAGE_KEY, otherTab);
     const full = refuseWrites(() => true);
