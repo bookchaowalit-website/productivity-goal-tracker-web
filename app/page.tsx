@@ -31,6 +31,8 @@ const waitingLabel = (items: Removed[]) => (items.length === 1 && items[0].kind 
   : <>{items.length} steps wait for their goal. Restore it, then press Undo.</>);
 
 const goalCardId = (goalId: string) => `goal-card-${goalId}`;
+const moreButtonId = (goalId: string) => `goal-more-${goalId}`;
+const goalMenuId = (goalId: string) => `goal-menu-${goalId}`;
 const stepFieldId = (goalId: string, stepId: string) => `step-${goalId}-${stepId}`;
 
 // randomUUID only exists in secure contexts (HTTPS/localhost) and newer browsers.
@@ -48,6 +50,8 @@ export default function Home() {
   const setGoals = store.set;
   const [view, setView] = useState<View>("Active");
   const [composing, setComposing] = useState(false);
+  // The goal whose More menu is open (one at a time). Closed on Escape, on Delete and on Archive.
+  const [menuGoalId, setMenuGoalId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [firstStep, setFirstStep] = useState("");
   const [stepDrafts, setStepDrafts] = useState<Record<string, string>>({});
@@ -134,6 +138,7 @@ export default function Home() {
   function archive(goal: Goal) {
     // The button names the state to reach (Archive or Restore): set it, never toggle what another tab may have saved.
     const archived = !goal.archived;
+    setMenuGoalId(null);
     // Announce the move only when the goal is still in the latest data (another tab may have deleted it).
     let found = false;
     setGoals((items) => {
@@ -387,8 +392,31 @@ export default function Home() {
                     </form>
                     <div className="as-goal-foot">
                       <button type="button" className="as-plain" aria-label={`${goal.archived ? "Restore" : "Archive"} ${goal.title}`} onClick={() => archive(goal)}>{goal.archived ? "Restore" : "Archive"}</button>
-                      <button type="button" className="as-plain as-danger" aria-label={`Delete ${goal.title}`} onClick={(event) => removeGoal(goal, event.detail === 0)}>Delete</button>
+                      {/* Delete sits behind a disclosure, away from Archive, so one stray tap cannot delete a goal. */}
+                      <button
+                        id={moreButtonId(goal.id)}
+                        type="button"
+                        className="as-plain"
+                        aria-label={`More actions for ${goal.title}`}
+                        aria-expanded={menuGoalId === goal.id}
+                        aria-controls={goalMenuId(goal.id)}
+                        onClick={() => setMenuGoalId(menuGoalId === goal.id ? null : goal.id)}
+                      >More</button>
                     </div>
+                    {menuGoalId === goal.id ? (
+                      <div
+                        id={goalMenuId(goal.id)}
+                        className="as-goal-menu"
+                        onKeyDown={(event) => {
+                          if (event.key !== "Escape") return;
+                          event.stopPropagation();
+                          setMenuGoalId(null);
+                          document.getElementById(moreButtonId(goal.id))?.focus();
+                        }}
+                      >
+                        <button type="button" className="as-plain as-danger" aria-label={`Delete goal ${goal.title}`} onClick={(event) => { setMenuGoalId(null); removeGoal(goal, event.detail === 0); }}>Delete goal</button>
+                      </div>
+                    ) : null}
                   </section>
                 );
               })}

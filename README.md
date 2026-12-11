@@ -2,7 +2,7 @@
 
 A browser-only goal board ("mission control"): open a goal, tick and rename its milestones, watch each goal's
 progress and the average over active goals, and archive, restore or delete goals. Everything stays in this
-browser's localStorage; a fresh browser starts with one sample goal.
+browser's localStorage; a fresh browser starts with three everyday sample goals (labelled Sample).
 
 Live: https://goal-tracker.bookchaowalit.com (deployed by Vercel Git on push to `main`, see `PRODUCT.md`).
 
@@ -33,7 +33,7 @@ scan on every push and PR to `main`.
 
 ## Code map
 
-- `lib/goals.ts`: goal types, the sample goal, `parseGoals` (validates stored data, falls back to the sample on
+- `lib/goals.ts`: goal types, the sample goals, `parseGoals` (validates stored data, falls back to the sample on
   corrupt storage), progress and the goal actions used by the page.
 - `lib/local-store.ts`: a small localStorage store read with `useSyncExternalStore` (no setState in an effect).
   This repository owns its copy.

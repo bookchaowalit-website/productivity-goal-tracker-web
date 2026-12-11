@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   INITIAL_GOALS,
+  SAMPLE_GOAL_IDS,
   addMilestone,
   goalStatus,
   removeMilestone,
@@ -54,6 +55,18 @@ describe("parseGoals", () => {
     const parsed = parseGoals(raw);
     expect(parsed.map((g) => g.id)).toEqual(["ok", "mixed"]);
     expect(parsed[1].milestones).toEqual([{ id: "m", text: "fine", done: false }]);
+  });
+});
+
+describe("sample goals", () => {
+  it("are everyday examples, and each one is labelled as sample", () => {
+    expect(INITIAL_GOALS.map((g) => g.title)).toEqual(["Run 10 km this month", "Read two books this month", "Tidy the home desk"]);
+    for (const g of INITIAL_GOALS) expect(SAMPLE_GOAL_IDS.has(g.id)).toBe(true);
+  });
+
+  it("keeps the old sample goal labelled as sample for browsers that saved it", () => {
+    expect(SAMPLE_GOAL_IDS.has("mission-01")).toBe(true);
+    expect(SAMPLE_GOAL_IDS.has("constructor")).toBe(false);
   });
 });
 

@@ -17,7 +17,7 @@ A portfolio visitor, or one person in one browser, who wants to see goals broken
 1. Open a goal by name (blank names are refused with a notice). It starts with one milestone, "First waypoint".
 2. Tick a milestone to mark it done, and rename any milestone in place.
 3. Each goal shows its progress (share of done milestones, rounded); the readout shows the average over active goals.
-4. Archive, restore (via "Show archived") and delete goals.
+4. Archive and restore goals (via the Archived list). Delete a goal from its "More" menu, so it is not one tap away from Archive.
 5. Changes persist across reloads in this browser. Corrupt or foreign data in the storage key no longer crashes
    the page: it falls back to the sample goal and drops malformed entries.
 6. `/api/mcp` answers JSON-RPC with `get_sample_goals` and `compute_progress` (scores goals the caller sends). The
