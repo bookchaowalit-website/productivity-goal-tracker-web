@@ -1,0 +1,91 @@
+/*
+ * Trail map (2026-12-11): this app's own look on top of the shared App shell. A goal is a climb: the page is a
+ * topographic map (contour lines in public/contours.svg), forest green for the way, summit orange for the action,
+ * and each goal's progress is drawn as an elevation path that fills as steps are ticked. Tokens only re-point the
+ * --as-* names, so app-shell.css stays the shared file. Contrast ratios are listed in DESIGN.md.
+ */
+:root {
+  --as-bg: #e9f0ea;
+  --as-surface: #ffffff;
+  --as-fg: #14281f;
+  --as-muted: #4a5f53;
+  --as-line: #c9d8cd;
+  --as-field-line: #6f8a7b;
+  --as-hover: rgb(23 61 44 / 7%);
+  --as-selected: #d6e4da;
+  --as-accent: #1f5a40;
+  --as-button: #b8430f;
+  --as-button-hover: #9a370b;
+  --as-focus: #b8430f;
+  --as-shadow: none;
+  --as-font: var(--font-trail-body), "Segoe UI", system-ui, sans-serif;
+  --gt-display: var(--font-trail-display), Rockwell, "Roboto Slab", Georgia, serif;
+  --gt-on-button: #ffffff;
+  --gt-top-bg: #173d2c;
+  --gt-top-fg: #ffffff;
+  --gt-top-link: #cfe3d6;
+  --gt-contour: rgb(47 107 79 / 16%);
+  --gt-check: #1f5a40;
+  --gt-track: #e3ece5;
+  --gt-trail: #6f8a7b;
+  --gt-climbed: #1f5a40;
+  --gt-summit: #b8430f;
+  --gt-card-edge: #b5c9bb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --as-bg: #0e1a14; --as-surface: #15261d; --as-fg: #e7efe9; --as-muted: #a3b8ab; --as-line: #2c4a3a; --as-field-line: #7f9a8a;
+    --as-hover: rgb(231 239 233 / 7%); --as-selected: #1f3529; --as-accent: #6fcf97; --as-button: #ff9a5c; --as-button-hover: #ffb27f; --as-focus: #ff9a5c;
+    --gt-on-button: #1a1008; --gt-top-bg: #08110c; --gt-top-fg: #e7efe9; --gt-top-link: #a9d9bb;
+    --gt-contour: rgb(127 184 154 / 13%); --gt-check: #6fcf97; --gt-track: #1d3326; --gt-trail: #7f9a8a; --gt-climbed: #4fae7c; --gt-summit: #ff9a5c;
+    --gt-card-edge: #2c4a3a;
+  }
+}
+
+/* The map: contour lines behind everything, drawn with a mask so one SVG serves both themes. */
+.as { position: relative; isolation: isolate; }
+.as::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--gt-contour); -webkit-mask: url("/contours.svg") 0 0 / 1200px 900px repeat; mask: url("/contours.svg") 0 0 / 1200px 900px repeat; pointer-events: none; }
+
+/* Display type: a slab, like a trail sign. */
+.as-brand, .as-head h1, .as-goal-head h2, .as-empty strong { font-family: var(--gt-display); }
+.as-head h1 { font-weight: 700; letter-spacing: -.01em; }
+.as-goal-head h2 { font-size: 21px; font-weight: 700; letter-spacing: 0; }
+
+/* Top bar: a solid forest band with a mountain mark. */
+.as-top { background: var(--gt-top-bg); border-bottom: 0; color: var(--gt-top-fg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.as-brand { align-items: center; font-size: 21px; font-weight: 700; color: var(--gt-top-fg); }
+.as-brand::before { content: ""; flex: none; width: 26px; height: 18px; background: var(--gt-summit); clip-path: polygon(0 100%, 38% 22%, 54% 52%, 70% 0, 100% 100%); }
+.as-brand small { color: var(--gt-top-link); font-family: var(--as-font); }
+.as-top nav a { color: var(--gt-top-link); }
+.as-top nav a:hover { background: rgb(255 255 255 / 10%); color: var(--gt-top-fg); }
+.as-top :focus-visible { outline-color: var(--gt-top-fg); }
+
+/* Buttons: summit orange, cut like a trail marker rather than a pill. */
+.as-button { border-radius: 6px; color: var(--gt-on-button); letter-spacing: .01em; }
+.as-lists button { border-radius: 6px; }
+@media (min-width: 761px) { .as-lists button[aria-current="true"] { box-shadow: inset 4px 0 0 var(--gt-climbed); } }
+
+/* Cards: a solid map-card edge, no soft shadow; a green rule along the top like a map legend strip. */
+.as-goal, .as-composer, .as-list { border: 2px solid var(--gt-card-edge); border-radius: 10px; box-shadow: none; }
+.as-goal { border-top: 6px solid var(--gt-climbed); }
+.as-goal-menu { background: var(--as-bg); }
+
+/* Step checks: ticked steps turn forest green (summit orange stays for actions). */
+.as-check input:checked + span { border-color: var(--gt-check); background-color: var(--gt-check); }
+@media (prefers-color-scheme: dark) {
+  .as-check input:checked + span { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2308110c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E"); }
+}
+
+/* Signature: progress as an elevation path. The bar is cut to a ridge profile that climbs to the summit on the right;
+   the climbed part fills forest green (summit orange once every step is done), and a 3:1 trail line marks the ridge
+   even at 0%. */
+.as-goal .as-progress { position: relative; height: clamp(44px, 5vw, 56px); margin: 4px 16px 12px; border: 0; border-radius: 0; background: var(--gt-track); clip-path: polygon(0 100%, 0 82%, 12% 70%, 20% 76%, 33% 52%, 42% 58%, 55% 36%, 63% 44%, 76% 20%, 85% 26%, 100% 4%, 100% 100%); }
+.as-goal .as-progress span { border-radius: 0; background: var(--gt-climbed); }
+.as-goal .as-progress[data-done="true"] span { background: var(--gt-summit); }
+.as-goal .as-progress::after { content: ""; position: absolute; inset: 0; background: var(--gt-trail); -webkit-mask: url("/ridge.svg") 0 0 / 100% 100% no-repeat; mask: url("/ridge.svg") 0 0 / 100% 100% no-repeat; pointer-events: none; }
+@media (forced-colors: active) {
+  .as::before { display: none; }
+  .as-goal .as-progress { background: Canvas; }
+  .as-goal .as-progress::after { forced-color-adjust: none; background: CanvasText; }
+  .as-brand::before { forced-color-adjust: none; background: CanvasText; }
+}

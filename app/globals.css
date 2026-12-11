@@ -1,4 +1,6 @@
 @import "tailwindcss";
 @import "./app-shell.css";
+/* This app's own look (trail map) over the shared shell; see DESIGN.md. */
+@import "./trail.css";
 
 html, body { margin: 0; background: var(--as-bg); }
