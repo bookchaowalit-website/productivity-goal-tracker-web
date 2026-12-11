@@ -156,7 +156,7 @@
 /* Added with todo-board (2026-11-13): a round check like Reminders, inside a 44px hit area. */
 .as-row-check { grid-template-columns: 44px minmax(0, 1fr) auto auto; padding-left: 4px; }
 .as-check { position: relative; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
-.as-check input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.as-check input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: transparent; border: 0; padding: 0; cursor: pointer; }
 /* Unchecked ring uses --as-muted: 5.1:1 on white, 6.9:1 on dark (--as-line was 1.5:1, under the 3:1 non-text minimum). */
 .as-check span { width: 24px; height: 24px; border: 2px solid var(--as-muted); border-radius: 50%; transition: background-color .15s ease, border-color .15s ease; }
 .as-check input:checked + span { border-color: var(--as-button); background: var(--as-button) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 16px no-repeat; }
