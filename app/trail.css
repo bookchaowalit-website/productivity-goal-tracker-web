@@ -106,6 +106,10 @@
   .as::before { display: none; }
   .as-goal .as-progress { background: Canvas; }
   .as-goal .as-progress::after { forced-color-adjust: none; background: CanvasText; }
+  /* The green and orange fills above come after the shared shell's forced-colors rules and would win: put the system
+     highlight back on the climbed part and on a ticked circle (its tick is drawn in HighlightText by the shell). */
+  .as-goal .as-progress span, .as-goal .as-progress[data-done="true"] span { background: Highlight; }
+  .as-check input:checked + span { border-color: Highlight; background: Highlight; }
   .as-brand { color: CanvasText; }
   .as-brand::before { display: none; }
   .as-top::after, .as-foot::before { forced-color-adjust: none; background: CanvasText; border-color: CanvasText; }
