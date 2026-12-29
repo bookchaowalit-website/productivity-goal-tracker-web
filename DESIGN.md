@@ -7,7 +7,7 @@ header band, slab type) read like Knowledge Hub and Tech Space, so the page, typ
 elevation-path progress stays. The look lives in `app/trail.css`, which re-points the App shell's `--as-*` tokens
 and adds the signature; `app/app-shell.css` stays the shared file.
 
-- Fonts (`next/font/google`): **Barlow Condensed** 600/700 for trail-sign capitals (brand, page heading, goal
+- Fonts (`app/fonts.ts`): **Barlow Condensed** 600/700 for trail-sign capitals (brand, page heading, goal
   titles, legend title, buttons); **Barlow** 400/500/600 for everything else. Content is English only.
 - Palette, light / dark (text pairs checked with the WCAG formula):
   - map paper `#f6f8f9` / night map `#12171c`, cards `#ffffff` / `#1a2128`, ink `#1d2328` / `#e8ecef` (14.9 / 15.2)
