@@ -34,7 +34,7 @@ code and tests already hold; it adds no new promise. A named test checks the mai
 ### AC-04 Steps and progress
 
 - **Given / when:** The visitor ticks, adds or renames a step.
-- **Then:** The goal shows how many steps are done, its progress as a rounded percentage and its state (Not started, In progress, Done). The changes are still there after a reload.
+- **Then:** The goal shows how many steps are done, its progress as a rounded percentage and its state (Not started, In progress, Done). When the browser can save, the changes are still there after a reload.
 - **Checked by:**
   - `e2e/goals.e2e.ts`: "a new goal with steps: tick, add, rename, reload keeps the work"
   - `tests/home-interaction.test.tsx`: "ticking a step updates the summary, pill and progress; all done turns the goal Done"
@@ -52,7 +52,7 @@ code and tests already hold; it adds no new promise. A named test checks the mai
 ### AC-06 Delete with Undo
 
 - **Given / when:** The visitor removes a step, or deletes a goal from its More menu.
-- **Then:** An Undo message shows for 6 seconds and waits while focus is in it. Undo puts the items back where they were, unless the list changed in the meantime (another tab, or a new goal); a step whose goal is gone waits for the goal to return and another Undo. After the message closes there is no way to get them back.
+- **Then:** An Undo message shows for 6 seconds and waits while focus is in it. Undo puts the items back where they were, unless the list changed in the meantime (another tab, or a new goal); a step whose goal is gone waits for the goal to return and another Undo. Once the deletion is saved and the message closes, there is no way to get them back.
 - **Checked by:**
   - `e2e/goals.e2e.ts`: "delete a goal and a step, then Undo brings both back in place"
   - `tests/home-interaction.test.tsx`: "Delete is not on the card until More is opened; Archive and the steps stay Delete-free"

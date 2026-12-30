@@ -20,10 +20,10 @@ A portfolio visitor, or one person in one browser, who wants to see goals broken
 3. Each goal shows its progress (share of done milestones, rounded); the readout shows the average over active goals.
 4. Archive and restore goals (via the Archived list). Delete a goal from its "More" menu, so it is not one tap away from Archive.
 5. Changes persist across reloads in this browser. Corrupt or foreign data in the storage key no longer crashes
-   the page: it falls back to the three sample goals and drops malformed entries.
+   the page: unreadable data gives the three sample goals, and malformed entries in a readable list are dropped.
 6. `/api/mcp` answers JSON-RPC with `get_sample_goals` and `compute_progress` (scores goals the caller sends). The
    server cannot see a visitor's goals, which stay in the browser.
-7. Front-end and server errors go to Sentry (errors only, personal data stripped) when `NEXT_PUBLIC_SENTRY_DSN` is set.
+7. Front-end and server errors go to Sentry (no tracing; user and request fields are removed, free text is not searched) when `NEXT_PUBLIC_SENTRY_DSN` is set.
 
 ## What does not work (and must not be claimed)
 
