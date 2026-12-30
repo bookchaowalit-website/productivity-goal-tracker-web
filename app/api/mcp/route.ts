@@ -22,8 +22,9 @@ const TOOLS = [
               id: { type: "string" },
               title: { type: "string" },
               archived: { type: "boolean" },
-              milestones: { type: "array", items: { type: "object", properties: { id: { type: "string" }, text: { type: "string" }, done: { type: "boolean" } } } },
+              milestones: { type: "array", items: { type: "object", properties: { id: { type: "string" }, text: { type: "string" }, done: { type: "boolean" } }, required: ["id", "text", "done"] } },
             },
+            required: ["id", "title", "milestones"],
           },
         },
       },
@@ -44,7 +45,12 @@ function callTool(name: string | undefined, args: Record<string, unknown> = {}) 
       return { goals: INITIAL_GOALS };
     case "compute_progress": {
       if (!Array.isArray(args.goals)) throw new RpcError(-32602, "goals must be an array");
-      const goals = sanitizeGoals(args.goals);
+      // `archived` may be left out. Anything the page would drop is an error here: a score over part of a goal misleads.
+      const sent = args.goals.map((goal) => (typeof goal === "object" && goal !== null ? { archived: false, ...goal } : goal));
+      const goals = sanitizeGoals(sent);
+      if (goals.length !== sent.length || goals.some((goal, i) => goal.milestones.length !== sent[i].milestones.length)) {
+        throw new RpcError(-32602, "every goal needs an id, a title and milestones, each with an id, a text and done as true or false; archived, when sent, is true or false");
+      }
       return {
         goals: goals.map((g) => ({ id: g.id, title: g.title, archived: g.archived, progress: progress(g) })),
         averageActiveProgress: averageProgress(goals),

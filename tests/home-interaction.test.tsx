@@ -426,6 +426,11 @@ describe("archive, delete and undo", () => {
     act(() => { $(".as-goal-menu")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
     expect($(".as-goal-menu")).toBeNull();
     expect(document.activeElement).toBe($(more));
+    // Right after opening, focus is still on More: Escape works there too.
+    press($(more)!);
+    expect($(".as-goal-menu")).not.toBeNull();
+    act(() => { $(more)!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); });
+    expect($(".as-goal-menu")).toBeNull();
     press($(more)!);
     press(button("Archive", card(SAMPLE)));
     expect($(".as-goal-menu")).toBeNull();

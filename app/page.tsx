@@ -401,6 +401,12 @@ export default function Home() {
                         aria-expanded={menuGoalId === goal.id}
                         aria-controls={goalMenuId(goal.id)}
                         onClick={() => setMenuGoalId(menuGoalId === goal.id ? null : goal.id)}
+                        // Focus stays here after a keyboard user opens the menu, so Escape has to work here too.
+                        onKeyDown={(event) => {
+                          if (event.key !== "Escape" || menuGoalId !== goal.id) return;
+                          event.stopPropagation();
+                          setMenuGoalId(null);
+                        }}
                       >More</button>
                     </div>
                     {menuGoalId === goal.id ? (

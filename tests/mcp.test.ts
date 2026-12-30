@@ -43,6 +43,20 @@ describe("MCP route", () => {
     expect(body.id).toBe(4);
   });
 
+  it("compute_progress says so when an entry is not a goal, instead of leaving it out", async () => {
+    const res = await rpc({ jsonrpc: "2.0", id: 7, method: "tools/call", params: { name: "compute_progress", arguments: { goals: [42] } } });
+    expect((await res.json()).error.code).toBe(-32602);
+    const half = [{ id: "g1", title: "One", milestones: [{ id: "m1", text: "a", done: true }, { id: "m2", text: "b", done: "false" }] }];
+    const partly = await rpc({ jsonrpc: "2.0", id: 8, method: "tools/call", params: { name: "compute_progress", arguments: { goals: half } } });
+    expect((await partly.json()).error.code).toBe(-32602);
+  });
+
+  it("compute_progress takes a goal without archived as an active one", async () => {
+    const goals = [{ id: "g1", title: "One", milestones: [{ id: "m1", text: "a", done: true }] }];
+    const res = await rpc({ jsonrpc: "2.0", id: 9, method: "tools/call", params: { name: "compute_progress", arguments: { goals } } });
+    expect((await res.json()).result.averageActiveProgress).toBe(100);
+  });
+
   it("rejects an unknown tool instead of pretending to call it", async () => {
     const res = await rpc({ jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "delete_all" } });
     expect((await res.json()).error.code).toBe(-32602);
