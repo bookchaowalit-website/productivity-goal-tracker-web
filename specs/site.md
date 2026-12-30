@@ -81,7 +81,7 @@ code and tests already hold; it adds no new promise. A named test checks the mai
 ### AC-09 Keyboard only
 
 - **Given / when:** A visitor uses only the keyboard.
-- **Then:** They can open the form, add a goal and add a step, and deleting puts focus on Undo. Escape closes the More menu only when focus is inside it, not while focus is still on More right after opening.
+- **Then:** They can open the form, add a goal and add a step, and deleting puts focus on Undo. Escape closes the More menu, from inside it or from the More button.
 - **Checked by:**
   - `e2e/goals.e2e.ts`: "keyboard only: open the form, add a goal, add a step, empty step name is repaired"
   - `tests/home-interaction.test.tsx`: "keyboard delete focuses Undo; Undo restores the goal and focuses its card; mouse delete empties the list"
@@ -90,7 +90,7 @@ code and tests already hold; it adds no new promise. A named test checks the mai
 ### AC-10 The API
 
 - **Given / when:** A client posts JSON-RPC to `/api/mcp`.
-- **Then:** It has two tools: get the sample goals, and score goals that the client sends. An unknown tool or method, a `goals` value that is not a list, or bad JSON gives a JSON-RPC error; malformed entries inside the list are left out without an error.
+- **Then:** It has two tools: get the sample goals, and score goals that the client sends. An unknown tool or method, a `goals` value that is not a list of goals, or bad JSON gives a JSON-RPC error.
 - **Checked by:**
   - `tests/mcp.test.ts`: "lists only the tools it really implements"
   - `tests/mcp.test.ts`: "get_sample_goals returns the sample mission the page starts with"
