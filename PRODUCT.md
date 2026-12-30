@@ -14,21 +14,22 @@ A portfolio visitor, or one person in one browser, who wants to see goals broken
 
 ## What works today
 
-1. Open a goal by name (blank names are refused with a notice). It starts with one milestone, "First waypoint".
-2. Tick a milestone to mark it done, and rename any milestone in place.
+1. Add a goal by name (Add stays disabled while the name is blank). It starts with one milestone: the one you typed, or
+   "First step". A fresh browser shows three sample goals.
+2. Tick a milestone to mark it done, rename it in place, add more, or remove any (with Undo).
 3. Each goal shows its progress (share of done milestones, rounded); the readout shows the average over active goals.
 4. Archive and restore goals (via the Archived list). Delete a goal from its "More" menu, so it is not one tap away from Archive.
 5. Changes persist across reloads in this browser. Corrupt or foreign data in the storage key no longer crashes
-   the page: it falls back to the sample goal and drops malformed entries.
+   the page: it falls back to the three sample goals and drops malformed entries.
 6. `/api/mcp` answers JSON-RPC with `get_sample_goals` and `compute_progress` (scores goals the caller sends). The
    server cannot see a visitor's goals, which stay in the browser.
 7. Front-end and server errors go to Sentry (errors only, personal data stripped) when `NEXT_PUBLIC_SENTRY_DSN` is set.
 
 ## What does not work (and must not be claimed)
 
-- No adding or removing milestones beyond the first one, no due dates, target percentages or reminders.
+- No due dates, target percentages or reminders.
 - No account, sync, sharing or export. Clearing site data removes everything.
-- No product analytics beyond Vercel Analytics.
+- No product analytics beyond Vercel Analytics and Speed Insights.
 
 ## Known limits
 
