@@ -65,6 +65,9 @@ export async function POST(request: Request) {
   let id: RpcRequest["id"] = null;
   try {
     const body = (await request.json()) as RpcRequest;
+    if (!body || typeof body !== "object") throw new RpcError(-32600, "Invalid request");
+    // A notification (a method and no id) gets no reply, whatever it asks.
+    if (body.id === undefined && typeof body.method === "string") return new Response(null, { status: 202 });
     id = body.id ?? null;
     let result: unknown;
     switch (body.method) {
@@ -79,7 +82,7 @@ export async function POST(request: Request) {
         result = { tools: TOOLS };
         break;
       case "tools/call":
-        result = callTool(body.params?.name, body.params?.arguments);
+        result = callTool(body.params?.name, body.params?.arguments ?? {});
         break;
       default:
         throw new RpcError(-32601, `Unknown method: ${String(body.method)}`);

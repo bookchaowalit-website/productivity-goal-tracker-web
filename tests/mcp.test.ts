@@ -70,3 +70,14 @@ describe("MCP route", () => {
     expect(body.id).toBeNull();
   });
 });
+
+describe("MCP notifications and empty bodies", () => {
+  it("gives a notification no reply, and reads a null body and null arguments as what they are", async () => {
+    const notice = await rpc({ jsonrpc: "2.0", method: "notifications/initialized" });
+    expect(notice.status).toBe(202);
+    expect(await notice.text()).toBe("");
+    expect((await (await rpc(JSON.parse("null"))).json()).error.code).toBe(-32600);
+    const empty = await rpc({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "compute_progress", arguments: null } });
+    expect((await empty.json()).error.code).toBe(-32602);
+  });
+});
